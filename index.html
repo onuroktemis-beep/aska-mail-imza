@@ -157,6 +157,16 @@
       box-shadow: 0 0 0 3px rgb(25 129 192 / 0.14);
     }
 
+    .locked-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .locked-box strong { color: var(--text); font-weight: 600; }
     .toggles {
       display: flex;
       flex-wrap: wrap;
@@ -411,25 +421,8 @@
           <input id="fEmail" type="email" value="lara@askahotels.com" placeholder="ad.soyad@askahotels.com">
         </div>
 
-        <p class="section-label" style="margin-top:16px;">3. Otel İletişim Bilgileri</p>
-        <div class="field-row">
-          <div class="field">
-            <label for="fPhone">Telefon (T)</label>
-            <input id="fPhone" type="text" value="+90 242 320 57 00">
-          </div>
-          <div class="field">
-            <label for="fFax">Faks (F — opsiyonel)</label>
-            <input id="fFax" type="text" value="+90 242 352 03 29" placeholder="Boş bırakılabilir">
-          </div>
-        </div>
-        <div class="field">
-          <label for="fWeb">Web Sitesi</label>
-          <input id="fWeb" type="text" value="www.askahotels.com">
-        </div>
-        <div class="field">
-          <label for="fAddress">Adres</label>
-          <input id="fAddress" type="text" value="Kemerağzı Mah. Yaşar Sobutay Bulv. No: 65, Aksu / Antalya">
-        </div>
+        <p class="section-label" style="margin-top:16px;">3. Sabit Otel Bilgileri (Otomatik)</p>
+        <div class="locked-box" id="lockedHotelInfo"></div>
 
         <div class="toggles">
           <label class="toggle"><input id="tBadge" type="checkbox" checked> Yıl rozeti (28 Years)</label>
@@ -480,7 +473,7 @@
           <p class="section-label">CSV / Excel Listesinden Toplu İmza Üretimi</p>
           <div class="dropzone" id="dropzone">
             <p>CSV dosyasını buraya bırakın veya seçin</p>
-            <span>Sütunlar: <code>otel, ad_soyad, unvan_tr, unvan_en, eposta, telefon, faks, adres, web</code></span>
+            <span>Sütunlar: <code>otel, ad_soyad, unvan_tr, unvan_en, eposta</code> (telefon, faks, web ve adres otelden otomatik gelir)</span>
             <input type="file" id="csvInput" accept=".csv,.txt" class="hidden">
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" id="btnPickCsv" type="button">CSV Dosyası Seç</button>
@@ -781,23 +774,35 @@ ${sigHtml}
     }
 
     function getSingleData() {
+      const h = HOTELS[currentHotel] || HOTELS.grup;
       return {
         hotel: currentHotel,
         name: $('fName').value.trim() || 'Ad Soyad',
         titleTr: $('fTitleTr').value.trim(),
         titleEn: $('fTitleEn').value.trim(),
         email: $('fEmail').value.trim(),
-        phone: $('fPhone').value.trim(),
-        fax: $('fFax').value.trim(),
-        web: $('fWeb').value.trim(),
-        address: $('fAddress').value.trim(),
+        phone: h.phone,
+        fax: h.fax,
+        web: h.web,
+        address: h.address,
         showBadge: $('tBadge').checked,
         showSocial: $('tSocial').checked,
         showEco: $('tEco').checked
       };
     }
 
+    function renderLockedInfo() {
+      const h = HOTELS[currentHotel] || HOTELS.grup;
+      const faxPart = h.fax ? ` &nbsp;·&nbsp; <strong>F:</strong> ${esc(h.fax)}` : '';
+      $('lockedHotelInfo').innerHTML = `
+        <div><strong>T:</strong> ${esc(h.phone)}${faxPart}</div>
+        <div><strong>Web:</strong> ${esc(h.web)}</div>
+        <div><strong>Adres:</strong> ${esc(h.address)}</div>
+      `;
+    }
+
     function renderSingle() {
+      renderLockedInfo();
       $('liveSignature').innerHTML = buildSignatureHTML(getSingleData(), true);
     }
 
@@ -843,16 +848,11 @@ ${sigHtml}
         document.querySelectorAll('.hotel-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         currentHotel = btn.dataset.hotel;
-        const h = HOTELS[currentHotel];
-        $('fPhone').value = h.phone;
-        $('fFax').value = h.fax;
-        $('fWeb').value = h.web;
-        $('fAddress').value = h.address;
         renderSingle();
       });
     });
 
-    ['fName','fTitleTr','fTitleEn','fEmail','fPhone','fFax','fWeb','fAddress','tBadge','tSocial','tEco','sBaseUrl','sBadgeFile'].forEach((id) => {
+    ['fName','fTitleTr','fTitleEn','fEmail','tBadge','tSocial','tEco','sBaseUrl','sBadgeFile'].forEach((id) => {
       $(id).addEventListener('input', renderSingle);
       $(id).addEventListener('change', renderSingle);
     });
@@ -938,10 +938,10 @@ ${sigHtml}
           titleTr: obj.unvan_tr || '',
           titleEn: obj.unvan_en || '',
           email: obj.eposta || obj.email || preset.email,
-          phone: obj.telefon || preset.phone,
-          fax: obj.faks !== undefined ? obj.faks : preset.fax,
-          address: obj.adres || preset.address,
-          web: obj.web || preset.web,
+          phone: preset.phone,
+          fax: preset.fax,
+          address: preset.address,
+          web: preset.web,
           showBadge: true,
           showSocial: true,
           showEco: true
@@ -998,11 +998,11 @@ ${sigHtml}
       copyHtmlElement(scratch, $('modalToast'));
     });
 
-    const SAMPLE_CSV = `\uFEFFotel,ad_soyad,unvan_tr,unvan_en,eposta,telefon,faks,adres,web
-grup,İpek KESİCİ,Kurumsal İletişim Direktörü,Corporate Communications Director,lara@askahotels.com,+90 242 320 57 00,+90 242 352 03 29,"Kemerağzı Mah. Yaşar Sobutay Bulv. No: 65, Aksu / Antalya",www.askahotels.com
-lara,Ahmet YILMAZ,Ön Büro Müdürü,Front Office Manager,ahmet.yilmaz@askahotels.com,+90 242 320 57 00,+90 242 352 03 29,"Kemerağzı Mah. Yaşar Sobutay Bulv. No: 65, Aksu / Antalya",www.askahotels.com
-bay,Selin DEMİR,Misafir İlişkileri Müdürü,Guest Relations Manager,selin.demir@askahotels.com,+90 242 268 07 15,,"İncekum, İncekum Bld. Halk Plajı, 07700 Alanya / Antalya",www.askahotels.com
-jib,Murat KAYA,Satış & Pazarlama Sorumlusu,Sales & Marketing Executive,murat.kaya@askahotels.com,+90 242 254 01 91,,"Avsallar İncekum Mevkii, 07700 Alanya / Antalya",www.askahotels.com`;
+    const SAMPLE_CSV = `\uFEFFotel,ad_soyad,unvan_tr,unvan_en,eposta
+grup,İpek KESİCİ,Kurumsal İletişim Direktörü,Corporate Communications Director,lara@askahotels.com
+lara,Ahmet YILMAZ,Ön Büro Müdürü,Front Office Manager,ahmet.yilmaz@askahotels.com
+bay,Selin DEMİR,Misafir İlişkileri Müdürü,Guest Relations Manager,selin.demir@askahotels.com
+jib,Murat KAYA,Satış & Pazarlama Sorumlusu,Sales & Marketing Executive,murat.kaya@askahotels.com`;
 
     $('btnDownloadSample').addEventListener('click', (e) => {
       e.stopPropagation();
