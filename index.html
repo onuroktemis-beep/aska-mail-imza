@@ -355,7 +355,7 @@
     <!-- HEADER -->
     <header class="header">
       <div class="brand-block">
-        <img class="brand-logo" src="https://www.askahotels.com/aska-hotels-logo.png" alt="ASKA Hotels">
+        <img class="brand-logo" src="assets/aska-hotels-logo.png" alt="ASKA Hotels">
         <div>
           <h1>ASKA Hotels · Mail İmza Oluşturucu</h1>
           <p>Outlook Masaüstü ve Microsoft 365 uyumlu kurumsal HTML imza aracı</p>
@@ -493,17 +493,14 @@
         <section class="panel">
           <p class="section-label">Sunucu &amp; Yıl Rozeti Ayarı (Admin)</p>
           <div class="field">
-            <label for="sBaseUrl">Ana Görsel Sunucu URL'si</label>
-            <input id="sBaseUrl" type="url" value="https://www.askahotels.com/">
+            <label for="sBaseUrl">Görsel Klasörü URL'si</label>
+            <input id="sBaseUrl" type="url" value="https://www.askahotels.com/imza/assets/">
           </div>
           <div class="field">
             <label for="sBadgeFile">Yıl Rozeti Dosya Adı</label>
-            <input id="sBadgeFile" type="text" value="27-years.png" placeholder="Örn: yil-logosu.png">
+            <input id="sBadgeFile" type="text" value="yil-logosu.png" placeholder="Örn: yil-logosu.png">
           </div>
-          <label class="toggle" style="margin-top:6px;">
-            <input id="sAllOnMain" type="checkbox"> Tüm yeni ikon ve otel logoları <code>askahotels.com</code>'a yüklendi
-          </label>
-          <p class="small-hint">İşaretli değilken <code>aska-lara-logo.png</code> ve sosyal ikonlar test deposundan çekilir; dosyaları <code>public_html/</code> içine yükleyince kutuyu işaretlemeniz yeterli.</p>
+          <p class="small-hint">28. yıla geçerken sunucudaki <code>public_html/imza/assets/yil-logosu.png</code> dosyasını yenilemeniz yeterli; tüm ekipteki imzalar otomatik güncellenir.</p>
         </section>
       </div>
 
@@ -558,13 +555,10 @@
   <div id="copyScratch" style="position:fixed; left:-9999px; top:0; background:#ffffff;"></div>
 
   <script>
-    const FALLBACK_ASSETS = 'https://onuroktemis-beep.github.io/aska-mail-imza/assets/';
-
     const HOTELS = {
       grup: {
         label: 'ASKA Hotels',
         logoFile: 'aska-hotels-logo.png',
-        logoOnMain: true,
         logoW: 92,
         logoH: 81,
         phone: '+90 242 320 57 00',
@@ -577,7 +571,6 @@
       lara: {
         label: 'Aska Lara Resort & Spa',
         logoFile: 'aska-lara-logo.png',
-        logoOnMain: false,
         logoW: 102,
         logoH: 76,
         phone: '+90 242 320 57 00',
@@ -589,10 +582,9 @@
       },
       bay: {
         label: 'Aska The Bay İncekum',
-        logoFile: 'aska-hotels-logo.png',
-        logoOnMain: true,
-        logoW: 92,
-        logoH: 81,
+        logoFile: 'aska-the-bay-logo.png',
+        logoW: 96,
+        logoH: 80,
         phone: '+90 242 268 07 15',
         fax: '',
         web: 'www.askahotels.com',
@@ -602,10 +594,9 @@
       },
       jib: {
         label: 'Aska Just In Beach',
-        logoFile: 'aska-hotels-logo.png',
-        logoOnMain: true,
-        logoW: 92,
-        logoH: 81,
+        logoFile: 'aska-just-in-beach-logo.png',
+        logoW: 96,
+        logoH: 80,
         phone: '+90 242 254 01 91',
         fax: '',
         web: 'www.askahotels.com',
@@ -641,26 +632,23 @@
     }
 
     function getBaseUrl() {
-      let u = ($('sBaseUrl').value || 'https://www.askahotels.com/').trim();
+      let u = ($('sBaseUrl').value || 'https://www.askahotels.com/imza/assets/').trim();
       if (!u.endsWith('/')) u += '/';
       return u;
     }
 
-    function assetUrl(file, isOnMainAlready) {
-      if ($('sAllOnMain').checked || isOnMainAlready) {
-        return getBaseUrl() + file;
-      }
-      return FALLBACK_ASSETS + file;
+    function assetUrl(file) {
+      return getBaseUrl() + file;
     }
 
     function buildSignatureHTML(data) {
       const hotel = HOTELS[data.hotel] || HOTELS.grup;
-      const logoSrc = assetUrl(hotel.logoFile, hotel.logoOnMain);
-      const badgeFile = ($('sBadgeFile').value || '27-years.png').trim();
-      const badgeSrc = assetUrl(badgeFile, true);
-      const igSrc = assetUrl('icon-instagram.png', false);
-      const liSrc = assetUrl('icon-linkedin.png', false);
-      const ytSrc = assetUrl('icon-youtube.png', false);
+      const logoSrc = assetUrl(hotel.logoFile);
+      const badgeFile = ($('sBadgeFile').value || 'yil-logosu.png').trim();
+      const badgeSrc = assetUrl(badgeFile);
+      const igSrc = assetUrl('icon-instagram.png');
+      const liSrc = assetUrl('icon-linkedin.png');
+      const ytSrc = assetUrl('icon-youtube.png');
 
       const webObj = normalizeWeb(data.web);
       const phoneClean = cleanTel(data.phone);
@@ -861,7 +849,7 @@ ${sigHtml}
       });
     });
 
-    ['fName','fTitleTr','fTitleEn','fEmail','fPhone','fFax','fWeb','fAddress','tBadge','tSocial','tEco','sBaseUrl','sBadgeFile','sAllOnMain'].forEach((id) => {
+    ['fName','fTitleTr','fTitleEn','fEmail','fPhone','fFax','fWeb','fAddress','tBadge','tSocial','tEco','sBaseUrl','sBadgeFile'].forEach((id) => {
       $(id).addEventListener('input', renderSingle);
       $(id).addEventListener('change', renderSingle);
     });
