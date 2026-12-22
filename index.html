@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
   <title>ASKA Hotels — Mail İmza Oluşturucu</title>
   <style>
     :root {
@@ -365,7 +367,7 @@
     <!-- HEADER -->
     <header class="header">
       <div class="brand-block">
-        <img class="brand-logo" src="assets/aska-hotels-logo.png" alt="ASKA Hotels">
+        <img id="brandLogo" class="brand-logo" src="https://www.askahotels.com/imza/assets/aska-hotels-logo.png" alt="ASKA Hotels">
         <div>
           <h1>ASKA Hotels · Mail İmza Oluşturucu</h1>
           <p>Outlook Masaüstü ve Microsoft 365 uyumlu kurumsal HTML imza aracı</p>
@@ -802,6 +804,7 @@ ${sigHtml}
     }
 
     function renderSingle() {
+      $('brandLogo').src = assetUrl('aska-hotels-logo.png', true);
       renderLockedInfo();
       $('liveSignature').innerHTML = buildSignatureHTML(getSingleData(), true);
     }
